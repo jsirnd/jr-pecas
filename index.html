@@ -1,0 +1,674 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>JR Peças - Gestão Completa</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.6.0/css/all.min.css">
+  
+  <style>
+    body {
+      background-image: url('https://i.imgur.com/0zKzJ0K.jpg');
+      background-size: cover;
+      background-position: center;
+      background-attachment: fixed;
+      background-color: #0a0a0a;
+    }
+    .main-content { background: rgba(15, 23, 42, 0.94); backdrop-filter: blur(10px); }
+    .sidebar { background: rgba(0, 0, 0, 0.92); backdrop-filter: blur(8px); }
+    .nav-active { background-color: #b45309; color: white; border-left: 5px solid #fbbf24; }
+    .card { background: rgba(31, 41, 55, 0.95); border: 1px solid #78350f; transition: all 0.3s; }
+    .card:hover { transform: translateY(-4px); }
+    .btn-orange { background-color: #b45309; }
+    .btn-orange:hover { background-color: #92400e; transform: scale(1.03); }
+    .estoque-baixo { background-color: #7f1d1d !important; animation: pulse 2s infinite; }
+    @keyframes pulse { 0%, 100% { opacity: 1; } 50% { opacity: 0.7; } }
+    table { background: rgba(31, 41, 55, 0.95); }
+    .logo-text { background: linear-gradient(90deg, #fbbf24, #f59e0b); -webkit-background-clip: text; -webkit-text-fill-color: transparent; }
+    .whatsapp-btn { color: #25D366; transition: all 0.2s; }
+    .whatsapp-btn:hover { color: #128C7E; transform: scale(1.3); }
+  </style>
+</head>
+<body class="text-gray-100">
+
+  <!-- LOGIN -->
+  <div id="login-page" class="fixed inset-0 bg-black/95 flex items-center justify-center z-50">
+    <div class="bg-slate-900 border border-orange-700 rounded-3xl p-10 w-full max-w-md">
+      <div class="flex justify-center mb-6"><div class="text-7xl font-black text-orange-400">JR</div></div>
+      <h1 class="text-4xl font-bold text-center text-orange-300">JR Peças</h1>
+      <p class="text-center text-gray-400 mt-2 mb-10">Sistema de Gestão</p>
+      <input id="username" type="text" placeholder="Usuário" value="admin" class="w-full p-4 bg-black/70 border border-orange-700 rounded-2xl mb-4">
+      <input id="password" type="password" placeholder="Senha" value="123456" class="w-full p-4 bg-black/70 border border-orange-700 rounded-2xl mb-6">
+      <button onclick="fazerLogin()" class="w-full btn-orange text-white py-4 rounded-2xl text-xl font-semibold">Entrar</button>
+      <p class="text-center text-xs text-gray-500 mt-8">admin / 123456</p>
+    </div>
+  </div>
+
+  <!-- SISTEMA PRINCIPAL -->
+  <div id="main-app" class="hidden flex h-screen">
+
+    <!-- Sidebar -->
+    <div class="sidebar w-72 flex flex-col border-r border-orange-900">
+      <div class="p-6 border-b border-orange-900 flex items-center gap-4">
+        <div class="text-5xl font-black text-orange-400">JR</div>
+        <div><span class="text-3xl font-bold tracking-widest logo-text">PEÇAS</span></div>
+      </div>
+
+      <nav class="flex-1 p-4 space-y-1 overflow-y-auto">
+        <a href="#" onclick="showPage('dashboard')" class="nav-item flex items-center gap-3 px-6 py-4 rounded-2xl hover:bg-orange-950 nav-active">
+          <i class="fas fa-tachometer-alt"></i> Dashboard
+        </a>
+        <a href="#" onclick="showPage('produtos')" class="nav-item flex items-center gap-3 px-6 py-4 rounded-2xl hover:bg-orange-950">
+          <i class="fas fa-boxes"></i> Produtos
+        </a>
+        <a href="#" onclick="showPage('vendas')" class="nav-item flex items-center gap-3 px-6 py-4 rounded-2xl hover:bg-orange-950">
+          <i class="fas fa-shopping-cart"></i> Vendas
+        </a>
+        <a href="#" onclick="showPage('clientes')" class="nav-item flex items-center gap-3 px-6 py-4 rounded-2xl hover:bg-orange-950">
+          <i class="fas fa-users"></i> Clientes
+        </a>
+        <a href="#" onclick="showPage('dividas')" class="nav-item flex items-center gap-3 px-6 py-4 rounded-2xl hover:bg-orange-950">
+          <i class="fas fa-file-invoice-dollar"></i> Dívidas
+        </a>
+        <a href="#" onclick="showPage('notafiscal')" class="nav-item flex items-center gap-3 px-6 py-4 rounded-2xl hover:bg-orange-950">
+          <i class="fas fa-file-alt"></i> Nota Fiscal
+        </a>
+        <a href="#" onclick="showPage('resumo-mensal')" class="nav-item flex items-center gap-3 px-6 py-4 rounded-2xl hover:bg-orange-950">
+          <i class="fas fa-calendar-alt"></i> Resumo Mensal
+        </a>
+      </nav>
+
+      <div class="p-4 border-t border-orange-900">
+        <button onclick="fazerLogout()" class="w-full flex items-center justify-center gap-2 bg-red-900 hover:bg-red-800 py-3 rounded-2xl text-white">
+          <i class="fas fa-sign-out-alt"></i> Sair
+        </button>
+      </div>
+    </div>
+
+    <!-- Conteúdo Principal -->
+    <div class="flex-1 overflow-auto main-content">
+      <div class="bg-black/80 border-b border-orange-900 px-8 py-5 flex justify-between items-center sticky top-0 z-10">
+        <h1 id="page-title" class="text-3xl font-bold text-orange-300">Dashboard</h1>
+        <div class="text-sm text-orange-300">Bem-vindo, <span id="user-name" class="font-semibold"></span></div>
+      </div>
+
+      <!-- DASHBOARD -->
+      <div id="dashboard" class="page p-8">
+        <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
+          <div class="card p-6 rounded-3xl">
+            <p class="text-orange-300 text-sm">Total de Produtos</p>
+            <p id="total-produtos" class="text-5xl font-bold mt-3">0</p>
+          </div>
+          <div class="card p-6 rounded-3xl">
+            <p class="text-orange-300 text-sm">Valor em Estoque</p>
+            <p id="valor-estoque" class="text-5xl font-bold text-emerald-400 mt-3">R$ 0,00</p>
+          </div>
+          <div class="card p-6 rounded-3xl">
+            <p class="text-orange-300 text-sm">Vendas Hoje</p>
+            <p id="vendas-hoje" class="text-5xl font-bold text-amber-400 mt-3">R$ 0,00</p>
+          </div>
+          <div class="card p-6 rounded-3xl">
+            <p class="text-orange-300 text-sm">Estoque Baixo (≤ 3)</p>
+            <p id="baixo-estoque" class="text-5xl font-bold text-red-500 mt-3">0</p>
+          </div>
+        </div>
+      </div>
+
+      <!-- PRODUTOS -->
+      <div id="produtos" class="page hidden p-8">
+        <div class="flex justify-between items-center mb-6">
+          <h1 class="text-3xl font-bold">Produtos</h1>
+          <button onclick="abrirModalProduto()" class="btn-orange text-white px-6 py-3 rounded-2xl flex items-center gap-2">
+            <i class="fas fa-plus"></i> Novo Produto
+          </button>
+        </div>
+        <table class="w-full rounded-3xl overflow-hidden">
+          <thead class="bg-orange-900/70">
+            <tr>
+              <th class="p-5 text-left">Produto</th>
+              <th class="p-5 text-left">Categoria</th>
+              <th class="p-5 text-right">Preço</th>
+              <th class="p-5 text-center">Estoque</th>
+              <th class="p-5 text-center">Ações</th>
+            </tr>
+          </thead>
+          <tbody id="tabela-produtos" class="divide-y"></tbody>
+        </table>
+      </div>
+
+      <!-- CLIENTES -->
+      <div id="clientes" class="page hidden p-8">
+        <div class="flex justify-between items-center mb-6">
+          <h1 class="text-3xl font-bold">Clientes</h1>
+          <button onclick="abrirModalCliente()" class="btn-orange text-white px-6 py-3 rounded-2xl flex items-center gap-2">
+            <i class="fas fa-plus"></i> Novo Cliente
+          </button>
+        </div>
+        <table class="w-full rounded-3xl overflow-hidden">
+          <thead class="bg-orange-900/70">
+            <tr>
+              <th class="p-5 text-left">Nome</th>
+              <th class="p-5 text-left">Telefone</th>
+              <th class="p-5 text-left">Endereço</th>
+              <th class="p-5 text-center">WhatsApp</th>
+              <th class="p-5 text-center">Ações</th>
+            </tr>
+          </thead>
+          <tbody id="tabela-clientes" class="divide-y"></tbody>
+        </table>
+      </div>
+
+      <!-- VENDAS -->
+      <div id="vendas" class="page hidden p-8">
+        <h1 class="text-3xl font-bold mb-8">Registrar Venda</h1>
+        <div class="max-w-xl bg-black/60 rounded-3xl p-8">
+          <select id="produto-venda" class="w-full p-4 bg-black/80 border border-orange-700 rounded-2xl mb-6"></select>
+          <input id="quantidade-venda" type="number" placeholder="Quantidade" class="w-full p-4 bg-black/80 border border-orange-700 rounded-2xl mb-6">
+          <button onclick="registrarVenda()" class="w-full btn-orange text-white py-5 rounded-2xl text-xl font-bold">✅ Registrar Venda</button>
+        </div>
+      </div>
+
+      <!-- DÍVIDAS -->
+      <div id="dividas" class="page hidden p-8">
+        <div class="flex justify-between items-center mb-6">
+          <h1 class="text-3xl font-bold">Dívidas / Contas a Receber</h1>
+          <button onclick="abrirModalDivida()" class="btn-orange text-white px-6 py-3 rounded-2xl flex items-center gap-2">
+            <i class="fas fa-plus"></i> Nova Dívida
+          </button>
+        </div>
+        <div class="mb-6 text-right text-red-400 font-semibold text-lg">
+          Total Pendente: R$ <span id="total-dividas">0,00</span>
+        </div>
+        <table class="w-full rounded-3xl overflow-hidden">
+          <thead class="bg-orange-900/70">
+            <tr>
+              <th class="p-5 text-left">Cliente</th>
+              <th class="p-5 text-left">Descrição</th>
+              <th class="p-5 text-right">Valor</th>
+              <th class="p-5 text-center">Data</th>
+              <th class="p-5 text-center">Ações</th>
+            </tr>
+          </thead>
+          <tbody id="tabela-dividas" class="divide-y"></tbody>
+        </table>
+      </div>
+
+      <!-- RESUMO MENSAL -->
+      <div id="resumo-mensal" class="page hidden p-8">
+        <h1 class="text-3xl font-bold mb-8">Resumo Mensal de Vendas</h1>
+        <div class="mb-6">
+          <h2 class="text-xl font-semibold text-orange-300" id="mes-atual"></h2>
+        </div>
+        <div class="grid grid-cols-1 lg:grid-cols-2 gap-8">
+          <div class="card p-8 rounded-3xl">
+            <h3 class="text-lg font-semibold mb-4">Vendas por Dia</h3>
+            <canvas id="monthlyChart" height="120"></canvas>
+          </div>
+          <div class="card p-8 rounded-3xl overflow-auto max-h-[500px]">
+            <h3 class="text-lg font-semibold mb-4">Detalhamento Diário</h3>
+            <table class="w-full">
+              <thead class="bg-orange-900/70">
+                <tr>
+                  <th class="p-4 text-left">Data</th>
+                  <th class="p-4 text-center">Qtd Vendas</th>
+                  <th class="p-4 text-right">Valor Total</th>
+                </tr>
+              </thead>
+              <tbody id="tabela-resumo-mensal" class="divide-y"></tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+
+      <!-- NOTA FISCAL -->
+      <div id="notafiscal" class="page hidden p-8">
+        <h1 class="text-3xl font-bold mb-8">Emitir Nota Fiscal</h1>
+        <div class="max-w-2xl bg-black/60 rounded-3xl p-10 text-center">
+          <button onclick="gerarNotaFiscal()" class="w-full btn-orange text-white py-6 rounded-2xl text-2xl font-bold">
+            📄 Gerar e Imprimir Nota Fiscal
+          </button>
+        </div>
+        <div id="nota-preview" class="hidden mt-10 bg-white text-black p-10 rounded-3xl max-w-2xl mx-auto border-4 border-orange-600"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Modal Produto -->
+  <div id="modal-produto" class="hidden fixed inset-0 bg-black/80 flex items-center justify-center z-50">
+    <div class="bg-slate-900 border border-orange-700 rounded-3xl p-8 w-full max-w-md">
+      <h2 id="modal-title" class="text-2xl font-bold mb-6 text-orange-300">Novo Produto</h2>
+      <input id="nome-produto" type="text" placeholder="Nome do produto" class="w-full p-4 bg-black/70 border border-orange-700 rounded-2xl mb-4">
+      <select id="categoria-select" class="w-full p-4 bg-black/70 border border-orange-700 rounded-2xl mb-4"></select>
+      <input id="preco" type="number" step="0.01" placeholder="Preço (R$)" class="w-full p-4 bg-black/70 border border-orange-700 rounded-2xl mb-4">
+      <input id="quantidade" type="number" placeholder="Quantidade" class="w-full p-4 bg-black/70 border border-orange-700 rounded-2xl mb-8">
+      <div class="flex gap-4">
+        <button onclick="fecharModalProduto()" class="flex-1 py-4 border border-orange-700 rounded-2xl">Cancelar</button>
+        <button onclick="salvarProduto()" id="btn-salvar-produto" class="flex-1 btn-orange text-white py-4 rounded-2xl font-semibold">Salvar</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Modal Cliente -->
+  <div id="modal-cliente" class="hidden fixed inset-0 bg-black/80 flex items-center justify-center z-50">
+    <div class="bg-slate-900 border border-orange-700 rounded-3xl p-8 w-full max-w-md">
+      <h2 id="modal-title-cliente" class="text-2xl font-bold mb-6 text-orange-300">Novo Cliente</h2>
+      <input id="nome-cliente" type="text" placeholder="Nome completo" class="w-full p-4 bg-black/70 border border-orange-700 rounded-2xl mb-4">
+      <input id="telefone-cliente" type="text" placeholder="Telefone (somente números)" class="w-full p-4 bg-black/70 border border-orange-700 rounded-2xl mb-4">
+      <input id="endereco-cliente" type="text" placeholder="Endereço" class="w-full p-4 bg-black/70 border border-orange-700 rounded-2xl mb-8">
+      <div class="flex gap-4">
+        <button onclick="fecharModalCliente()" class="flex-1 py-4 border border-orange-700 rounded-2xl">Cancelar</button>
+        <button onclick="salvarCliente()" id="btn-salvar-cliente" class="flex-1 btn-orange text-white py-4 rounded-2xl font-semibold">Salvar Cliente</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    let usuarioLogado = null;
+    const usuarios = { "admin": "123456" };
+
+    // === DADOS RESETADOS - SITE NOVO ===
+    let produtos = [];
+    let vendas = [];
+    let clientes = [];
+    let dividas = [];
+
+    let editProdutoIndex = null;
+    let editClienteIndex = null;
+
+    const categorias = ["Rolamentos","Buchas para Rolamentos","Discos de Corte","Discos para Lixadeira","Eletrodos (Solda)","Mancais","Juntas","Peças por Encomenda","Outros"];
+
+    function saveData() {
+      localStorage.setItem('produtosJR', JSON.stringify(produtos));
+      localStorage.setItem('vendasJR', JSON.stringify(vendas));
+      localStorage.setItem('clientesJR', JSON.stringify(clientes));
+      localStorage.setItem('dividasJR', JSON.stringify(dividas));
+    }
+
+    function fazerLogin() {
+      const user = document.getElementById('username').value.trim();
+      const pass = document.getElementById('password').value;
+      if (usuarios[user] && usuarios[user] === pass) {
+        usuarioLogado = user;
+        localStorage.setItem('usuarioJR', user);
+        document.getElementById('login-page').classList.add('hidden');
+        document.getElementById('main-app').classList.remove('hidden');
+        document.getElementById('user-name').textContent = user;
+        showPage('dashboard');
+      } else {
+        alert("Usuário ou senha incorretos!");
+      }
+    }
+
+    function fazerLogout() {
+      if (confirm("Sair do sistema?")) {
+        usuarioLogado = null;
+        localStorage.removeItem('usuarioJR');
+        document.getElementById('main-app').classList.add('hidden');
+        document.getElementById('login-page').classList.remove('hidden');
+      }
+    }
+
+    function showPage(page) {
+      if (!usuarioLogado) return;
+      document.querySelectorAll('.page').forEach(p => p.classList.add('hidden'));
+      document.getElementById(page).classList.remove('hidden');
+      document.getElementById('page-title').textContent = page.charAt(0).toUpperCase() + page.slice(1);
+
+      if (page === 'dashboard') atualizarDashboard();
+      if (page === 'produtos') carregarProdutos();
+      if (page === 'clientes') carregarClientes();
+      if (page === 'vendas') carregarSelectProdutos();
+      if (page === 'dividas') carregarDividas();
+      if (page === 'notafiscal') gerarNotaFiscal();
+      if (page === 'resumo-mensal') carregarResumoMensal();
+    }
+
+    // ==================== DASHBOARD ====================
+    function atualizarDashboard() {
+      document.getElementById('total-produtos').textContent = produtos.length;
+      const valor = produtos.reduce((acc, p) => acc + (p.preco * p.quantidade), 0);
+      document.getElementById('valor-estoque').textContent = `R$ ${valor.toLocaleString('pt-BR')}`;
+      document.getElementById('baixo-estoque').textContent = produtos.filter(p => p.quantidade <= 3).length;
+    }
+
+    // ==================== PRODUTOS ====================
+    function abrirModalProduto(index = null) {
+      editProdutoIndex = index;
+      const title = document.getElementById('modal-title');
+      const btn = document.getElementById('btn-salvar-produto');
+      const sel = document.getElementById('categoria-select');
+
+      sel.innerHTML = '<option value="">Selecione categoria</option>';
+      categorias.forEach(c => sel.innerHTML += `<option value="${c}">${c}</option>`);
+
+      if (index !== null) {
+        const p = produtos[index];
+        title.textContent = "Editar Produto";
+        btn.textContent = "Salvar Alterações";
+        document.getElementById('nome-produto').value = p.nome;
+        sel.value = p.categoria;
+        document.getElementById('preco').value = p.preco;
+        document.getElementById('quantidade').value = p.quantidade;
+      } else {
+        title.textContent = "Novo Produto";
+        btn.textContent = "Salvar Produto";
+        document.getElementById('nome-produto').value = '';
+        document.getElementById('preco').value = '';
+        document.getElementById('quantidade').value = '';
+      }
+      document.getElementById('modal-produto').classList.remove('hidden');
+    }
+
+    function fecharModalProduto() {
+      document.getElementById('modal-produto').classList.add('hidden');
+      editProdutoIndex = null;
+    }
+
+    function salvarProduto() {
+      const nome = document.getElementById('nome-produto').value.trim();
+      const categoria = document.getElementById('categoria-select').value;
+      const preco = parseFloat(document.getElementById('preco').value);
+      const quantidade = parseInt(document.getElementById('quantidade').value);
+
+      if (!nome || !categoria || isNaN(preco) || isNaN(quantidade)) {
+        alert("Preencha todos os campos corretamente!");
+        return;
+      }
+
+      if (editProdutoIndex !== null) {
+        produtos[editProdutoIndex] = { id: produtos[editProdutoIndex].id, nome, categoria, preco, quantidade };
+      } else {
+        produtos.push({ id: Date.now(), nome, categoria, preco, quantidade });
+      }
+
+      saveData();
+      fecharModalProduto();
+      carregarProdutos();
+      atualizarDashboard();
+    }
+
+    function carregarProdutos() {
+      const tbody = document.getElementById('tabela-produtos');
+      tbody.innerHTML = '';
+      produtos.forEach((p, index) => {
+        const baixo = p.quantidade <= 3;
+        const tr = document.createElement('tr');
+        tr.className = baixo ? 'estoque-baixo' : '';
+        tr.innerHTML = `
+          <td class="p-5">${p.nome}</td>
+          <td class="p-5">${p.categoria}</td>
+          <td class="p-5 text-right">R$ ${p.preco.toFixed(2)}</td>
+          <td class="p-5 text-center font-bold ${baixo ? 'text-red-400' : 'text-emerald-400'}">${p.quantidade}</td>
+          <td class="p-5 text-center">
+            <button onclick="abrirModalProduto(${index})" class="text-amber-400 mr-4"><i class="fas fa-edit"></i></button>
+            <button onclick="excluirProduto(${index})" class="text-red-400"><i class="fas fa-trash"></i></button>
+          </td>
+        `;
+        tbody.appendChild(tr);
+      });
+    }
+
+    function excluirProduto(index) {
+      if (confirm(`Excluir o produto "${produtos[index].nome}"?`)) {
+        produtos.splice(index, 1);
+        saveData();
+        carregarProdutos();
+        atualizarDashboard();
+      }
+    }
+
+    // ==================== CLIENTES ====================
+    function abrirModalCliente(index = null) {
+      editClienteIndex = index;
+      const title = document.getElementById('modal-title-cliente');
+      const btn = document.getElementById('btn-salvar-cliente');
+
+      if (index !== null) {
+        const c = clientes[index];
+        title.textContent = "Editar Cliente";
+        btn.textContent = "Salvar Alterações";
+        document.getElementById('nome-cliente').value = c.nome;
+        document.getElementById('telefone-cliente').value = c.telefone || '';
+        document.getElementById('endereco-cliente').value = c.endereco || '';
+      } else {
+        title.textContent = "Novo Cliente";
+        btn.textContent = "Salvar Cliente";
+        document.getElementById('nome-cliente').value = '';
+        document.getElementById('telefone-cliente').value = '';
+        document.getElementById('endereco-cliente').value = '';
+      }
+      document.getElementById('modal-cliente').classList.remove('hidden');
+    }
+
+    function fecharModalCliente() {
+      document.getElementById('modal-cliente').classList.add('hidden');
+      editClienteIndex = null;
+    }
+
+    function salvarCliente() {
+      const nome = document.getElementById('nome-cliente').value.trim();
+      if (!nome) return alert("Nome do cliente é obrigatório!");
+
+      if (editClienteIndex !== null) {
+        clientes[editClienteIndex] = {
+          nome,
+          telefone: document.getElementById('telefone-cliente').value.trim(),
+          endereco: document.getElementById('endereco-cliente').value.trim()
+        };
+      } else {
+        clientes.push({
+          nome,
+          telefone: document.getElementById('telefone-cliente').value.trim(),
+          endereco: document.getElementById('endereco-cliente').value.trim()
+        });
+      }
+
+      saveData();
+      fecharModalCliente();
+      carregarClientes();
+    }
+
+    function carregarClientes() {
+      const tbody = document.getElementById('tabela-clientes');
+      tbody.innerHTML = '';
+
+      clientes.forEach((c, index) => {
+        const telLimpo = c.telefone ? c.telefone.replace(/\D/g, '') : '';
+        const whatsappLink = telLimpo ? 
+          `https://wa.me/55${telLimpo}?text=Ol%C3%A1%20${encodeURIComponent(c.nome)}%2C%20sou%20da%20JR%20Pe%C3%A7as.%20Como%20posso%20ajudar%20hoje%3F` : '#';
+
+        const tr = document.createElement('tr');
+        tr.innerHTML = `
+          <td class="p-5">${c.nome}</td>
+          <td class="p-5">${c.telefone || '(não informado)'}</td>
+          <td class="p-5">${c.endereco || '(não informado)'}</td>
+          <td class="p-5 text-center">
+            ${telLimpo ? `<a href="${whatsappLink}" target="_blank" class="whatsapp-btn text-3xl"><i class="fab fa-whatsapp"></i></a>` : '—'}
+          </td>
+          <td class="p-5 text-center">
+            <button onclick="abrirModalCliente(${index})" class="text-amber-400 mr-4"><i class="fas fa-edit"></i></button>
+            <button onclick="excluirCliente(${index})" class="text-red-400"><i class="fas fa-trash"></i></button>
+          </td>
+        `;
+        tbody.appendChild(tr);
+      });
+    }
+
+    function excluirCliente(index) {
+      if (confirm(`Excluir o cliente "${clientes[index].nome}"?`)) {
+        clientes.splice(index, 1);
+        saveData();
+        carregarClientes();
+      }
+    }
+
+    // ==================== VENDAS ====================
+    function carregarSelectProdutos() {
+      const sel = document.getElementById('produto-venda');
+      sel.innerHTML = '<option value="">Selecione um produto...</option>';
+      produtos.forEach((p,i) => {
+        if (p.quantidade > 0) sel.innerHTML += `<option value="${i}">${p.nome} (Estoque: ${p.quantidade})</option>`;
+      });
+    }
+
+    function registrarVenda() {
+      const idx = document.getElementById('produto-venda').value;
+      const qtd = parseInt(document.getElementById('quantidade-venda').value);
+      if (!idx || !qtd) return alert("Preencha todos os campos!");
+      registrarVendaManual(parseInt(idx), qtd);
+    }
+
+    function registrarVendaManual(idx, qtd) {
+      const p = produtos[idx];
+      if (qtd > p.quantidade) return alert("Estoque insuficiente!");
+      p.quantidade -= qtd;
+      const totalVenda = p.preco * qtd;
+
+      vendas.push({
+        data: new Date().toLocaleString('pt-BR'),
+        produto: p.nome,
+        quantidade: qtd,
+        total: totalVenda
+      });
+
+      saveData();
+      carregarProdutos();
+      atualizarDashboard();
+      alert(`Venda registrada com sucesso!\nTotal: R$ ${totalVenda.toFixed(2)}`);
+    }
+
+    // ==================== DÍVIDAS ====================
+    function abrirModalDivida() {
+      const cliente = prompt("Nome do cliente:");
+      const valor = parseFloat(prompt("Valor da dívida (R$):"));
+      if (!cliente || !valor) return;
+
+      dividas.push({
+        cliente,
+        descricao: "Venda a prazo",
+        valor,
+        data: new Date().toLocaleDateString('pt-BR')
+      });
+
+      saveData();
+      carregarDividas();
+    }
+
+    function carregarDividas() {
+      const tbody = document.getElementById('tabela-dividas');
+      tbody.innerHTML = '';
+      let totalPendente = 0;
+
+      dividas.forEach((d, index) => {
+        totalPendente += d.valor;
+        const tr = document.createElement('tr');
+        tr.innerHTML = `
+          <td class="p-5">${d.cliente}</td>
+          <td class="p-5">Venda a prazo</td>
+          <td class="p-5 text-right font-bold text-red-400">R$ ${d.valor.toFixed(2)}</td>
+          <td class="p-5 text-center">${d.data}</td>
+          <td class="p-5 text-center">
+            <button onclick="quitarDivida(${index})" class="text-green-400">Quitar</button>
+          </td>
+        `;
+        tbody.appendChild(tr);
+      });
+
+      document.getElementById('total-dividas').textContent = totalPendente.toFixed(2);
+    }
+
+    function quitarDivida(index) {
+      if (confirm("Marcar esta dívida como quitada?")) {
+        dividas.splice(index, 1);
+        saveData();
+        carregarDividas();
+      }
+    }
+
+    // ==================== NOTA FISCAL ====================
+    function gerarNotaFiscal() {
+      const preview = document.getElementById('nota-preview');
+      preview.classList.remove('hidden');
+      preview.innerHTML = `
+        <div class="max-w-lg mx-auto bg-white p-8 border-4 border-black rounded">
+          <div class="text-center border-b-4 border-black pb-6">
+            <h1 class="text-5xl font-bold text-orange-600">JR PEÇAS</h1>
+            <p class="text-sm">Cipeiro em frente ao Auto Posto Safira • (98) 98244-3554</p>
+          </div>
+          <div class="mt-8 text-sm space-y-2">
+            <p><strong>Data:</strong> ${new Date().toLocaleDateString('pt-BR')} ${new Date().toLocaleTimeString('pt-BR')}</p>
+            <p><strong>Cliente:</strong> Consumidor Final</p>
+          </div>
+          <div class="mt-16 text-center text-2xl font-bold border-t-4 border-black pt-8">
+            Obrigado pela preferência!
+          </div>
+        </div>
+        <div class="text-center mt-8">
+          <button onclick="window.print()" class="bg-orange-600 text-white px-12 py-4 rounded-2xl text-lg font-semibold">
+            🖨️ Imprimir Nota Fiscal
+          </button>
+        </div>
+      `;
+    }
+
+    // ==================== RESUMO MENSAL ====================
+    function carregarResumoMensal() {
+      const hoje = new Date();
+      const mesAtual = hoje.toLocaleString('pt-BR', { month: 'long', year: 'numeric' });
+      document.getElementById('mes-atual').textContent = `Resumo de ${mesAtual.charAt(0).toUpperCase() + mesAtual.slice(1)}`;
+
+      const vendasPorDia = {};
+      vendas.forEach(v => {
+        const data = v.data.split(',')[0];
+        if (!vendasPorDia[data]) vendasPorDia[data] = { qtd: 0, total: 0 };
+        vendasPorDia[data].qtd += v.quantidade || 1;
+        vendasPorDia[data].total += v.total || 0;
+      });
+
+      const tbody = document.getElementById('tabela-resumo-mensal');
+      tbody.innerHTML = '';
+      Object.keys(vendasPorDia).sort().forEach(data => {
+        const info = vendasPorDia[data];
+        const tr = document.createElement('tr');
+        tr.innerHTML = `
+          <td class="p-4">${data}</td>
+          <td class="p-4 text-center">${info.qtd}</td>
+          <td class="p-4 text-right font-bold">R$ ${info.total.toFixed(2)}</td>
+        `;
+        tbody.appendChild(tr);
+      });
+
+      const ctx = document.getElementById('monthlyChart');
+      if (window.monthlyChartInstance) window.monthlyChartInstance.destroy();
+      window.monthlyChartInstance = new Chart(ctx, {
+        type: 'line',
+        data: {
+          labels: Object.keys(vendasPorDia).sort(),
+          datasets: [{
+            label: 'Valor Vendido (R$)',
+            data: Object.values(vendasPorDia).map(v => v.total),
+            borderColor: '#fbbf24',
+            backgroundColor: 'rgba(251, 191, 36, 0.2)',
+            tension: 0.4
+          }]
+        },
+        options: { responsive: true, plugins: { legend: { display: false } } }
+      });
+    }
+
+    // Inicialização - Site limpo
+    window.onload = () => {
+      const usuarioSalvo = localStorage.getItem('usuarioJR');
+      if (usuarioSalvo && usuarios[usuarioSalvo]) {
+        usuarioLogado = usuarioSalvo;
+        document.getElementById('login-page').classList.add('hidden');
+        document.getElementById('main-app').classList.remove('hidden');
+        document.getElementById('user-name').textContent = usuarioSalvo;
+        showPage('dashboard');
+      }
+    };
+  </script>
+</body>
+</html>
